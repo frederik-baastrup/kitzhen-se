@@ -42,7 +42,7 @@ Base: `https://www.partner-ads.com/se/feed_udlaes.php?partnerid=14854`.
 ## Købsguides (`content/best/<slug>.php`)
 
 10 guides skrevet på svensk fra bunden 28. nov. 2026 (genereret af et script; ret direkte i filerne): `basta-stekpanna`, `basta-kaffebryggare`, `basta-espressomaskin`, `basta-koksmaskin` (søgeord "köksmaskin"), `basta-kockkniv`, `basta-airfryer`, `basta-gjutjarnsgryta`, `basta-blender`, `basta-gasolgrill`, `basta-vattenkokare`. 4–5 modeller pr. guide, valgt via EAN fra de svenske feeds, på lager og med billede; alle "vår bedömning" (ingen anmeldelseslinks). `playform_best_kw()` returnerer søgeordet uændret (svensk: "bästa stekpanna"). Titel "Bästa <sökord>: …", sidetitel "Bästa <sökord> <år> → Se vår topp N". `playform_guide_test_note()` ("Har vi själva provat produkterna?") er det eneste sted, hvor "<sökord> test" må stå. Aldrig "testvinnare", "bäst i test", "ifølge/enligt butiken", "alla svenska butiker" – skriv "butikerna vi samarbetar med". Mærkenavne med stort.
-- Artikelbilleder (`assets/img/articles/basta-*.jpg`) er Pexels-fotos genbrugt fra kitzhen.dk (samme brand). Skift dem gerne til nye Pexels-fotos.
+- Artikelbilleder (`assets/img/articles/basta-*.jpg`, 1800×1200) er egne Pexels-fotos (fri licens), ikke brugt på kitzhen.dk. Foto-id: stekpanna 5593697, kaffebryggare 9784904, espressomaskin 6612589, koksmaskin 6996340, kockkniv 10432413, airfryer 35285814, gjutjarnsgryta 5764074, blender 17890637, gasolgrill 20042199, vattenkokare 6801194.
 - `dev/guide-check/` virker også her: `php -d memory_limit=3G dev/guide-check/dump.php <repo> <feedmappe> <out.jsonl>` og `check.php`.
 
 ## Tekster
