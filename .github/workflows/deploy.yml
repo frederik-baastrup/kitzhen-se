@@ -1,0 +1,146 @@
+name: Udrul til SiteGround
+
+on:
+  push:
+    branches: [main]
+    # Ændringer, der ikke påvirker sitet, udrulles ikke (sparer Actions-minutter).
+    paths-ignore: ['CLAUDE.md', '**.md', 'dev/**']
+  workflow_dispatch:
+
+# Mange push i træk: kun én udrulning ad gangen, og ventende udrulninger erstattes af den nyeste (sparer minutter).
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+# Mappen på FTP-kontoen og sitets adresse sættes som repository-variabler (Settings → Secrets and variables →
+# Actions → Variables): SITE_DIR (fx kitzhen.se/public_html) og SITE_URL (fx https://kitzhen.se).
+# FTP-adgangen ligger i secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
+# Mangler noget af det, springes udrulningen over (sitet er ikke sat op på SiteGround endnu).
+# Sitet ligger på det midlertidige domæne frederikb17.sg-host.com (ejeren 28. nov. 2026). Udrulningen springes over, indtil secrets findes.
+# Når hoveddomænet skiftes, omdøber SiteGround mappen – ret så standardværdierne her (eller sæt variablerne).
+env:
+  SITE_DIR: ${{ vars.SITE_DIR || 'frederikb17.sg-host.com/public_html' }}
+  SITE_URL: ${{ vars.SITE_URL || 'https://frederikb17.sg-host.com' }}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tjek at udrulningen er sat op
+        id: setup
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+        run: |
+          FTP_USER="$FTP_USERNAME"
+          echo "FTP_USER=$FTP_USER" >> "$GITHUB_ENV"
+          # Det midlertidige domæne (fx frederikb17.sg-host.com) forsvinder, når hoveddomænet skiftes til kitzhen.se.
+          # Kan FTP-værten fra secret'en ikke slås op, bruges kitzhen.se (samme SiteGround-server).
+          FTP_HOST="$FTP_SERVER"
+          if [ -n "$FTP_SERVER" ] && ! getent hosts "$FTP_SERVER" >/dev/null; then
+            echo "FTP-værten fra secret'en findes ikke længere – bruger kitzhen.se."
+            FTP_HOST="kitzhen.se"
+          fi
+          echo "FTP_HOST=$FTP_HOST" >> "$GITHUB_ENV"
+          if [ -z "$FTP_SERVER" ] || [ -z "$SITE_DIR" ] || [ -z "$SITE_URL" ]; then
+            echo "::notice::Udrulning springes over: FTP_SERVER (secret), SITE_DIR og SITE_URL (variabler) er ikke sat endnu."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.setup.outputs.ready == 'true'
+
+      # Stop, hvis mappen ikke er en WordPress-installation – ellers ville vi uploade til en tom mappe.
+      - name: Tjek at mappen findes på serveren
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          VAR_SITE_DIR: ${{ vars.SITE_DIR }}
+        run: |
+          # SiteGround omdøber FTP-kontoen (navn@xxx.sg-host.com → navn@kitzhen.se), når domænet skiftes.
+          # Virker brugernavnet fra secret'en ikke, prøves den omdøbte konto.
+          if ! curl -sS -k --ssl-reqd --user "$FTP_USER:$FTP_PASSWORD" --list-only "ftp://$FTP_HOST:21/" >/dev/null 2>&1; then
+            case "$FTP_USERNAME" in
+              *@*.sg-host.com)
+                ALT="${FTP_USERNAME%@*}@kitzhen.se"
+                if curl -sS -k --ssl-reqd --user "$ALT:$FTP_PASSWORD" --list-only "ftp://$FTP_HOST:21/" >/dev/null 2>&1; then
+                  echo "::add-mask::$ALT"
+                  echo "FTP-kontoen er omdøbt – bruger @kitzhen.se."
+                  FTP_USER="$ALT"
+                  echo "FTP_USER=$ALT" >> "$GITHUB_ENV"
+                fi ;;
+            esac
+          fi
+          # Når hoveddomænet i SiteGround skiftes til kitzhen.se, omdøbes mappen. Findes den nye mappe, bruges den automatisk.
+          if [ -z "$VAR_SITE_DIR" ] && curl -sS -k --ssl-reqd --user "$FTP_USER:$FTP_PASSWORD" --list-only \
+               "ftp://$FTP_HOST:21/kitzhen.se/public_html/" 2>/dev/null | grep -qx "wp-config.php"; then
+            echo "Hoveddomænet er kitzhen.se – udruller dertil."
+            SITE_DIR="kitzhen.se/public_html"
+            echo "SITE_DIR=kitzhen.se/public_html" >> "$GITHUB_ENV"
+            echo "SITE_URL=https://kitzhen.se" >> "$GITHUB_ENV"
+          fi
+          if ! curl -sS -k --ssl-reqd --user "$FTP_USER:$FTP_PASSWORD" --list-only \
+               "ftp://$FTP_HOST:21/$SITE_DIR/" | grep -qx "wp-config.php"; then
+            echo "::error::Fandt ikke $SITE_DIR/wp-config.php på FTP-serveren. Mapper i roden:"
+            curl -sS -k --ssl-reqd --user "$FTP_USER:$FTP_PASSWORD" --list-only "ftp://$FTP_HOST:21/" || true
+            exit 1
+          fi
+
+      - name: Udrul pluginnet
+        if: steps.setup.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ env.FTP_HOST }}
+          username: ${{ env.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          protocol: ftps
+          security: loose
+          local-dir: ./wp-content/plugins/playform-feeds/
+          server-dir: ${{ env.SITE_DIR }}/wp-content/plugins/playform-feeds/
+          dangerous-clean-slate: false
+
+      - name: Udrul temaet
+        if: steps.setup.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ env.FTP_HOST }}
+          username: ${{ env.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          protocol: ftps
+          security: loose
+          local-dir: ./wp-content/themes/playform/
+          server-dir: ${{ env.SITE_DIR }}/wp-content/themes/playform/
+          dangerous-clean-slate: false
+
+      # Til sidst: nyt udrulnings-id. Først når det skifter, kører siden sine opdateringer
+      # (se themes/playform/inc/setup.php), så de aldrig kører med halvt uploadede filer.
+      - name: Marker udrulningen som færdig
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          echo "${GITHUB_SHA}-${GITHUB_RUN_ID}" > playform-deploy.txt
+          curl -sS -k --ssl-reqd --user "$FTP_USER:$FTP_PASSWORD" -T playform-deploy.txt \
+            "ftp://$FTP_HOST:21/$SITE_DIR/wp-content/playform-deploy.txt"
+
+      # Besøg siden uden om cachen (REST-API'et caches ikke). Det kører opdateringerne med det samme,
+      # og de tømmer SiteGrounds sidecache (playform_purge_cache), så ændringer ses straks.
+      - name: Kør opdateringer og tøm cachen
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          sleep 3
+          for i in 1 2 3; do
+            code=$(curl -s -D hdr.txt -o /dev/null -w "%{http_code}" --max-time 240 "$SITE_URL/wp-json/?pf_deploy=${GITHUB_RUN_ID}-$i" -H "Cache-Control: no-cache")
+            echo "Svar: $code"
+            grep -i "x-pf-" hdr.txt || echo "(ingen x-pf-headere)"
+            css=$(grep -i "^x-pf-css:" hdr.txt | tr -d '\r' | awk '{print $2}')
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
