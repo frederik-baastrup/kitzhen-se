@@ -237,12 +237,7 @@ add_shortcode(
 			$nav .= '<a href="#gave-' . ( $i + 1 ) . '">' . esc_html( $s['h'] ) . '</a>';
 		}
 		echo '<div class="gift__bar"><nav class="gift__nav" aria-label="Hoppa till">' . $nav . '</nav>' // phpcs:ignore
-			. '<div class="gift__budget" role="group" aria-label="Budget"><span>Budget:</span>'
-			. '<button type="button" data-max="0" aria-pressed="true">Alla</button>'
-			. '<button type="button" data-max="200">Under 200 kr</button>'
-			. '<button type="button" data-max="500">Under 500 kr</button>'
-			. '<button type="button" data-max="1000">Under 1 000 kr</button>'
-			. '</div></div>';
+			. '</div>';
 
 		// Afsnittene renderes først i en buffer, så "Kort sagt" kan stå øverst.
 		$body = '';
@@ -319,8 +314,6 @@ add_shortcode(
 			echo '</section>';
 			playform_faq_schema( $g['faq'] );
 		}
-		echo '<p class="gift__empty" hidden>Inga presenttips i den budgeten här – välj en annan budget.</p>';
-		echo '<script>(function(){var b=document.querySelectorAll(".gift__budget button,.gift-hero__budget button");b.forEach(function(x){x.addEventListener("click",function(){var m=+x.dataset.max;b.forEach(function(y){y.setAttribute("aria-pressed",+y.dataset.max===m)});if(x.closest(".gift-hero")){document.getElementById("gaver").scrollIntoView({behavior:"smooth"})}document.querySelectorAll(".gift__section").forEach(function(sec){var v=0;sec.querySelectorAll(".gcard").forEach(function(c){var ok=!m||+c.dataset.price<=m;c.hidden=!ok;if(ok)v++});sec.hidden=!v});});});})();</script>';
 		echo '<p class="gift__note">Vi har inte själva provat produkterna. Förslagen är valda utifrån kategori, pris och lager hos butikerna vi samarbetar med, och priset kan ändras. Köper du via en länk får vi en liten provision – det kostar inget extra för dig.</p>';
 		if ( $items && function_exists( 'playform_json_ld' ) ) {
 			playform_json_ld( [ '@type' => 'ItemList', 'name' => $g['title'], 'itemListElement' => $items ] );
