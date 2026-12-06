@@ -85,3 +85,5 @@ wp playform sales                   # genberegn butikstilbud
 ## CPU og database (arvet fra kitzhen.dk 21.–27. nov. 2026)
 
 Én fuld import i døgnet (17:30-kørslen springes over i `Cli::import`, `--force` tvinger), feeds over 50 MB højst én gang i døgnet (Bagarenochkocken er ca. 49 MB), prishistorik over 12 mdr. slettes, WooCommerce Admin/Analytics slået fra (`inc/bots.php`), én filter-cache-transient pr. kategori. Robot-403 må aldrig caches.
+
+**Købsguides (ejerens ønske 6. dec. 2026):** 3–7 modeller pr. guide, afhængigt af hvad der giver mening for emnet. Titlen gentager ikke "bedste" (`playform_guide_subtitle()`: "Bedste X: Vores top N").

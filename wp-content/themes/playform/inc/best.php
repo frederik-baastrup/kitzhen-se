@@ -134,7 +134,7 @@ add_shortcode(
 			if ( ! $p ) {
 				// Valget findes ikke (lige nu) hos butikkerne: overblikket skal stadig have alle numre, så vis det
 				// samme alternativ som valgets kort (fitbase_valg) – ellers modellens navn uden pris.
-				$alts = function_exists( 'playform_pick_alternatives' ) ? playform_pick_alternatives( playform_pick_category( null, get_the_ID() ), (float) ( $pick['price'] ?? 0 ), $used, 1 ) : [];
+				$alts = playform_pick_alt_for( $i );
 				if ( $alts ) {
 					$d    = playform_card_data( $alts[0] );
 					$out .= '<a class="tldr__item" href="#valg-' . ( $i + 1 ) . '">'
@@ -159,7 +159,7 @@ add_shortcode(
 				. '<span class="tldr__txt"><small>' . esc_html( $pick['role'] ?? '' ) . ( 0 === $i ? '<span class="tldr__badge">Vår rekommendation</span>' : '' ) . '</small><b>' . esc_html( $d['name'] ) . '</b>'
 				. '<span class="tldr__stock' . ( $offer ? ' is-in' : '' ) . '">' . ( $offer ? 'I lager' : 'Slut i lager' ) . '</span></span></a>'
 				. playform_tldr_price( $d )
-				. ( $offer ? '<a class="tldr__cta" href="' . esc_url( playform_aff_url( $offer['url'], get_post_field( 'post_name', $p->get_id() ), get_post_field( 'post_name', get_the_ID() ) . '-overblik' ) ) . '" rel="sponsored nofollow noopener" referrerpolicy="strict-origin-when-cross-origin" target="_blank">Till butiken</a>' : '' )
+				. '<a class="tldr__cta" href="#valg-' . ( $i + 1 ) . '">Se produkten</a>'
 				. '</div>';
 		}
 		$n = count( playform_picks() );
@@ -187,7 +187,7 @@ add_shortcode(
 		}
 		if ( ! $p || ! $offer ) {
 			$used = array_filter( array_map( static fn( $pk ) => ( $x = playform_pick_product( $pk ) ) ? $x->get_id() : 0, $picks ) );
-			$alts = function_exists( 'playform_pick_alternatives' ) ? playform_pick_alternatives( playform_pick_category( $p, get_the_ID() ), $p ? (float) $p->get_price() : (float) ( $pick['price'] ?? 0 ), $used, 1 ) : [];
+			$alts = playform_pick_alt_for( $n - 1 );
 			if ( $alts ) {
 				$a        = playform_card_data( $alts[0] );
 				$ao       = playform_pick_offer( $alts[0]->get_id() );
@@ -847,3 +847,36 @@ add_action(
 	},
 	30
 );
+
+
+/**
+ * Alternativer til udgåede/udsolgte valg, regnet én gang pr. guide (6. dec. 2026): samme alternativ bruges aldrig
+ * til to valg, og overblikket og valgets kort viser det samme.
+ */
+function playform_pick_alt_for( int $i ): array {
+	static $cache = [];
+	$pid = (int) get_the_ID();
+	if ( ! isset( $cache[ $pid ] ) ) {
+		$picks = playform_picks( $pid );
+		$used  = [];
+		$res   = [];
+		foreach ( $picks as $pk ) {
+			if ( $x = playform_pick_product( $pk ) ) {
+				$used[] = $x->get_id();
+			}
+		}
+		foreach ( $picks as $k => $pk ) {
+			$x = playform_pick_product( $pk );
+			if ( ( $x && playform_pick_offer( $x->get_id() ) ) || ! function_exists( 'playform_pick_alternatives' ) ) {
+				continue;
+			}
+			$alts = playform_pick_alternatives( playform_pick_category( $x, $pid ), $x ? (float) $x->get_price() : (float) ( $pk['price'] ?? 0 ), $used, 1 );
+			if ( $alts ) {
+				$res[ $k ] = $alts;
+				$used[]    = $alts[0]->get_id();
+			}
+		}
+		$cache[ $pid ] = $res;
+	}
+	return $cache[ $pid ][ $i ] ?? [];
+}
