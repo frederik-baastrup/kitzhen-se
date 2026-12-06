@@ -817,17 +817,16 @@ add_action(
 		<div class="exitpop" id="exitpop" role="dialog" aria-modal="true" aria-labelledby="exitpop-t" hidden>
 			<div class="exitpop__box">
 				<button type="button" class="exitpop__x" aria-label="Stäng">&times;</button>
-				<div class="exitpop__head">
-					<?php if ( $d['image'] ) : ?><img src="<?php echo esc_url( $d['image'] ); ?>" alt="" loading="lazy"><?php endif; ?>
-					<p id="exitpop-t"><?php echo esc_html( 'Innan du går – se priset på ' . $d['name'] ); ?></p>
-				</div>
-				<div class="exitpop__row">
-					<span class="exitpop__shop"><?php echo esc_html( 'Billigast hos ' . $o['shop'] ); ?></span>
+				<div class="exitpop__media"><?php if ( $d['image'] ) : ?><img src="<?php echo esc_url( $d['image'] ); ?>" alt="" loading="lazy"><?php endif; ?></div>
+				<div class="exitpop__body">
+					<span class="exitpop__kick">Innan du går</span>
+					<span class="tldr__badge"><?php echo esc_html( 'Vår rekommendation' . ( ! empty( $picks[0]['role'] ) ? ' · ' . $picks[0]['role'] : '' ) ); ?></span>
+					<p class="exitpop__name" id="exitpop-t"><?php echo esc_html( $d['name'] ); ?></p>
 					<b class="exitpop__price"><?php echo esc_html( playform_kr( (float) $o['price'] ) ); ?></b>
-					<span class="tldr__stock is-in">I lager</span>
-					<a class="exitpop__cta" href="<?php echo esc_url( $url ); ?>" rel="sponsored nofollow noopener" referrerpolicy="strict-origin-when-cross-origin" target="_blank">Till butiken</a>
+					<span class="exitpop__meta"><span class="tldr__stock is-in">I lager</span> · <?php echo esc_html( 'Lägsta pris just nu hos ' . $o['shop'] ); ?></span>
+					<a class="exitpop__cta" href="<?php echo esc_url( $url ); ?>" rel="sponsored nofollow noopener" referrerpolicy="strict-origin-when-cross-origin" target="_blank">Till butiken <span aria-hidden="true">&rarr;</span></a>
+					<span class="adnote"><b>Annons</b>Vi får provision om du köper</span>
 				</div>
-				<span class="adnote"><b>Annons</b>Vi får provision om du köper</span>
 			</div>
 		</div>
 		<script>
