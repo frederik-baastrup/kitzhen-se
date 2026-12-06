@@ -743,7 +743,7 @@ function playform_pick_pricelist( int $id ): string {
 	$slug  = get_post_field( 'post_name', $id );
 	$guide = get_post_field( 'post_name', get_the_ID() ) . '-prisliste';
 	$n     = count( $offers );
-	$h     = '<div class="pick__prices"><div class="pick__prices-head"><b>Prisjämförelse</b><span>' . esc_html( 1 === $n ? 'Pris hos den samarbetsbutik som har varan' : 'Priser hos ' . $n . ' butiker som vi samarbetar med' ) . ' · uppdateras dagligen</span></div><div class="offers offers--compact">';
+	$h     = '<div class="pick__prices"><div class="pick__prices-head"><b>Prisjämförelse</b><span class="adnote pick__prices-ad"><b>Annons</b></span><span>' . esc_html( 1 === $n ? 'Pris hos den samarbetsbutik som har varan' : 'Priser hos ' . $n . ' butiker som vi samarbetar med' ) . ' · uppdateras dagligen</span></div><div class="offers offers--compact">';
 	foreach ( $offers as $i => $o ) {
 		$in   = ! empty( $o['in_stock'] );
 		$ship = $o['shipping'] ?? null;
