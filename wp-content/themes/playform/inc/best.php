@@ -141,12 +141,12 @@ add_shortcode(
 						. '<span class="tldr__n">' . ( $i + 1 ) . '</span>'
 						. ( $d['image'] ? '<img src="' . esc_url( $d['image'] ) . '" alt="" loading="lazy">' : '<span class="tldr__ph"></span>' )
 						. '<span class="tldr__txt"><small>Alternativ till ' . esc_html( (string) ( $pick['name'] ?? '' ) ) . '</small><b>' . esc_html( $d['name'] ) . '</b></span>'
-						. '<span class="tldr__price">' . esc_html( playform_kr( $d['price'] ) ) . '</span></a>';
+						. '<span class="tldr__price">' . esc_html( playform_kr( $d['price'] ) ) . '</span><span class="tldr__cta">Se produkten</span></a>';
 				} else {
 					$out .= '<a class="tldr__item" href="#valg-' . ( $i + 1 ) . '">'
 						. '<span class="tldr__n">' . ( $i + 1 ) . '</span><span class="tldr__ph"></span>'
 						. '<span class="tldr__txt"><small>' . esc_html( (string) ( $pick['role'] ?? '' ) ) . '</small><b>' . esc_html( (string) ( $pick['name'] ?? '' ) ) . '</b></span>'
-						. '<span class="tldr__price">Ej i lager</span></a>';
+						. '<span class="tldr__price">Ej i lager</span><span class="tldr__cta">Se produkten</span></a>';
 				}
 				continue;
 			}
@@ -159,7 +159,7 @@ add_shortcode(
 				. '<span class="tldr__txt"><small>' . esc_html( $pick['role'] ?? '' ) . ( 0 === $i ? '<span class="tldr__badge">Vår rekommendation</span>' : '' ) . '</small><b>' . esc_html( $d['name'] ) . '</b>'
 				. '<span class="tldr__stock' . ( $offer ? ' is-in' : '' ) . '">' . ( $offer ? 'I lager' : 'Slut i lager' ) . '</span></span></a>'
 				. playform_tldr_price( $d )
-				. '<a class="tldr__cta" href="#valg-' . ( $i + 1 ) . '">Se produkten</a>'
+				. ( $offer ? '<a class="tldr__cta tldr__cta--shop" href="' . esc_url( playform_aff_url( $offer['url'], get_post_field( 'post_name', $p->get_id() ), get_post_field( 'post_name', get_the_ID() ) . '-overblik' ) ) . '" rel="sponsored nofollow noopener" referrerpolicy="strict-origin-when-cross-origin" target="_blank">Till butiken</a>' : '<a class="tldr__cta" href="#valg-' . ( $i + 1 ) . '">Se produkten</a>' )
 				. '</div>';
 		}
 		$n = count( playform_picks() );
