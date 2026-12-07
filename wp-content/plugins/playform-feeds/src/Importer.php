@@ -166,6 +166,9 @@ final class Importer {
 				$stats['excluded']++; // nye, udsolgte varer oprettes ikke (Config::create_out_of_stock)
 				continue;
 			}
+			if ( ! $product_id && ! empty( Config::shops()[ $shop_key ]['only_existing'] ) ) {
+				continue; // kun prissammenligning på varer, vi allerede har (KitchenTime, 7. dec. 2026)
+			}
 			if ( ! $product_id ) {
 				$product_id = ProductSync::create( $offer, $category );
 			}
@@ -291,6 +294,9 @@ final class Importer {
 			if ( ! $product_id && ! $offer['in_stock'] && method_exists( Config::class, 'create_out_of_stock' ) && ! Config::create_out_of_stock() ) {
 				$s['excluded']++; // nye, udsolgte varer oprettes ikke (Config::create_out_of_stock)
 				continue;
+			}
+			if ( ! $product_id && ! empty( Config::shops()[ $key ]['only_existing'] ) ) {
+				continue; // kun prissammenligning på varer, vi allerede har (KitchenTime, 7. dec. 2026)
 			}
 			if ( ! $product_id ) {
 				$product_id = ProductSync::create( $offer, $category );

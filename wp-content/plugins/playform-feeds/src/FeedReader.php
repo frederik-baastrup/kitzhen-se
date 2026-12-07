@@ -46,6 +46,10 @@ final class FeedReader {
 		'leveranstid'       => 'leveringstid',
 		'produkturl'        => 'vareurl',
 		'bildurl'           => 'billedurl',
+		// Adtraction (KitchenTime SE, 7. dec. 2026)
+		'sku' => 'produktid', 'name' => 'produktnavn', 'description' => 'beskrivelse', 'category' => 'kategorinavn',
+		'price' => 'nypris', 'originalprice' => 'glpris', 'shipping' => 'fragtomk', 'instock' => 'lagerantal',
+		'trackingurl' => 'vareurl', 'imageurl' => 'billedurl', 'deliverytime' => 'leveringstid',
 	];
 
 	/** Oversætter ét tag-navn til det kanoniske (danske) navn. */
@@ -62,7 +66,7 @@ final class FeedReader {
 			throw new \RuntimeException( "Kan ikke åbne $file" );
 		}
 		while ( $reader->read() ) {
-			if ( $reader->nodeType !== \XMLReader::ELEMENT || $reader->name !== 'produkt' ) {
+			if ( $reader->nodeType !== \XMLReader::ELEMENT || ! in_array( $reader->name, [ 'produkt', 'product' ], true ) ) {
 				continue;
 			}
 			$node = simplexml_load_string( $reader->readOuterXml(), 'SimpleXMLElement', LIBXML_NOCDATA );
