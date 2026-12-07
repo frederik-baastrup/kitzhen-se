@@ -54,6 +54,12 @@ final class Config {
 				'category_map' => [ 'champagnesablar' => 'dukning-servering', 'tillbehör' => '?' ],
 			],
 		];
+		// KitchenTime SE via Adtraction (7. dec. 2026): kun ekstra pris på varer, vi allerede har (EAN). Feed-adressen
+		// indeholder en nøgle og står derfor ikke i koden, men under Værktøjer → Playform-feeds (option).
+		$kt = (string) get_option( 'playform_feed_kitchentime', '' );
+		if ( '' !== $kt ) {
+			$defaults['kitchentime'] = [ 'name' => 'KitchenTime', 'url' => $kt, 'only_existing' => true ];
+		}
 		$custom = get_option( 'playform_shops' );
 		return is_array( $custom ) && $custom ? $custom : $defaults;
 	}

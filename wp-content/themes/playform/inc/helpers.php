@@ -310,6 +310,15 @@ function playform_post_image( $post, int $min_width, string $size = 'large' ): s
  * fordi butikkens adresse i htmlurl ikke er kodet og skal stå til sidst.
  */
 function playform_aff_url( string $url, string $uid, string $uid2 = '' ): string {
+	// Adtraction (KitchenTime SE, 7. dec. 2026): epi/epi2 svarer til Partner-ads' uid/uid2.
+	if ( preg_match( '~^https://(go\.kitchentime\.(dk|se)|[a-z0-9-]+\.adtraction\.com)/~i', $url ) ) {
+		if ( ! str_contains( $url, 'epi=' ) ) {
+			$site = (string) ( \Playform\Feeds\Config::site()['uid_prefix'] ?? 'kitzhen-se' );
+			$url .= ( str_contains( $url, '?' ) ? '&' : '?' ) . 'epi=' . rawurlencode( substr( sanitize_title( $uid ), 0, 50 ) )
+				. '&epi2=' . rawurlencode( substr( trim( $site . '-' . sanitize_title( $uid2 ), '-' ), 0, 50 ) );
+		}
+		return function_exists( 'playform_go_url' ) ? playform_go_url( $url ) : $url;
+	}
 	if ( ! str_contains( $url, 'partner-ads.com' ) ) {
 		return $url;
 	}

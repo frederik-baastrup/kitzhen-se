@@ -40,7 +40,7 @@ add_action(
 		$dest = (string) base64_decode( strtr( $u, '-_', '+/' ), true );
 		$ok   = '' !== $dest
 			&& hash_equals( substr( hash_hmac( 'sha256', $dest, wp_salt( 'auth' ) ), 0, 16 ), $s )
-			&& preg_match( '~^https://(www\.)?partner-ads\.com/~i', $dest );
+			&& preg_match( '~^https://((www\.)?partner-ads\.com|go\.kitchentime\.(dk|se)|[a-z0-9-]+\.adtraction\.com)/~i', $dest );
 		if ( ! $ok ) {
 			status_header( 404 );
 			exit;

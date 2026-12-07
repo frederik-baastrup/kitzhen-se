@@ -208,6 +208,10 @@ final class Admin {
 		}
 		update_option( 'playform_nl_list', sanitize_text_field( wp_unslash( $_POST['nl_list'] ?? '' ) ) );
 		update_option( 'playform_nl_template', (int) ( $_POST['nl_template'] ?? 0 ) );
+		$kt = trim( esc_url_raw( wp_unslash( $_POST['feed_kitchentime'] ?? '' ) ) );
+		if ( $kt !== '' ) {
+			update_option( 'playform_feed_kitchentime', $kt, false );
+		}
 		wp_safe_redirect( admin_url( 'tools.php?page=playform-feeds&saved=1' ) );
 		exit;
 	}
@@ -321,7 +325,8 @@ final class Admin {
 		echo '<tr><th><label for="nl_provider">Tjeneste</label></th><td><select id="nl_provider" name="nl_provider"><option value="">Ikke sat op</option><option value="brevo"' . selected( $prov, 'brevo', false ) . '>Brevo</option><option value="mailerlite"' . selected( $prov, 'mailerlite', false ) . '>MailerLite</option></select></td></tr>';
 		echo '<tr><th><label for="nl_key">API-nøgle</label></th><td>' . ( defined( 'PLAYFORM_NEWSLETTER_KEY' ) ? 'Sat i wp-config.php' : '<input type="password" id="nl_key" name="nl_key" class="regular-text" autocomplete="off" placeholder="' . ( get_option( 'playform_nl_key' ) ? 'Gemt – skriv en ny for at skifte' : '' ) . '">' ) . '</td></tr>';
 		echo '<tr><th><label for="nl_list">Liste-id (Brevo) / gruppe-id (MailerLite)</label></th><td><input type="text" id="nl_list" name="nl_list" value="' . esc_attr( (string) get_option( 'playform_nl_list', '' ) ) . '"></td></tr>';
-		echo '<tr><th><label for="nl_template">Skabelon til bekræftelsesmail (kun Brevo)</label></th><td><input type="number" id="nl_template" name="nl_template" value="' . (int) get_option( 'playform_nl_template', 0 ) . '"> <span class="description">MailerLite: slå "Double opt-in for API" til i din konto.</span></td></tr></table>';
+		echo '<tr><th><label for="nl_template">Skabelon til bekræftelsesmail (kun Brevo)</label></th><td><input type="number" id="nl_template" name="nl_template" value="' . (int) get_option( 'playform_nl_template', 0 ) . '"> <span class="description">MailerLite: slå "Double opt-in for API" til i din konto.</span></td></tr>';
+		echo '<tr><th><label for="feed_kitchentime">Feed-adresse KitchenTime SE (Adtraction)</label></th><td><input type="url" id="feed_kitchentime" name="feed_kitchentime" class="regular-text" placeholder="' . ( get_option( 'playform_feed_kitchentime' ) ? 'Gemt – indsæt en ny for at skifte' : 'Indsæt adressen fra Adtraction → Copy feed URL' ) . '"> <span class="description">Kun pris på varer, sitet allerede har.</span></td></tr></table>';
 		echo '<p><button class="button">Gem</button></p></form>';
 		echo '<h2>Produkter pr. kategori</h2><table class="widefat striped" style="max-width:520px"><thead><tr><th>Kategori</th><th>Produkter</th><th>På lager</th></tr></thead><tbody>';
 		foreach ( $cats as $c ) {

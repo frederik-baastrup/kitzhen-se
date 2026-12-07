@@ -83,7 +83,7 @@ final class Normalizer {
 			return [ $n > 0, $n ];
 		}
 		// Restordre/forudbestilling (fx KitchenOnes "backorder") er ikke på lager: butikken har ikke varen hjemme.
-		$out = (bool) preg_match( '/out[ _-]?of[ _-]?stock|udsolgt|ikke på lager|^nej$|^nej|back[ _-]?order|pre[ _-]?order|restordre|bestillingsvare|slutsåld|ej i lager|inte i lager|^slut|beställningsvara|restnoterad|förbeställ/', $v );
+		$out = (bool) preg_match( '/out[ _-]?of[ _-]?stock|udsolgt|ikke på lager|^nej$|^nej|^no$|^false$|back[ _-]?order|pre[ _-]?order|restordre|bestillingsvare|slutsåld|ej i lager|inte i lager|^slut|beställningsvara|restnoterad|förbeställ/', $v );
 		return [ ! $out, null ];
 	}
 
