@@ -18,7 +18,7 @@ final class Config {
 			'company'  => 'Mondae',
 			'cvr'      => '37208329',
 			'address'  => 'Rønnevej 19 B, kl., 5270 Odense N, Danmark',
-			'owner'    => 'Frederik Baastrup',
+			'owner'    => 'Frederik Jensen',
 			'accent'   => '#24FF00', // fra logoet (samme brand som kitzhen.dk)
 			'locale'   => 'sv_SE',
 			'lang'     => 'sv-SE',
