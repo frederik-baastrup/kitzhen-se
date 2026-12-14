@@ -1919,3 +1919,6 @@ html { scroll-behavior: smooth; }
 /* Billeder i artikler: bevar formatet (width/height-attributter strakte billedet) */
 .prose img{height:auto;max-width:100%}
 .prose figure{margin:24px 0}.prose figure img{display:block;width:100%;border-radius:10px}
+
+/* "Flere guides" under artikler: kun én streg (listens egen), ikke også stregen ved overskriften (14. dec. 2026). */
+.guide-more .section__line { background: none; }
