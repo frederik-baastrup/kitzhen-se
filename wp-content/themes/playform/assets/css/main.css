@@ -1929,3 +1929,4 @@ html { scroll-behavior: smooth; }
 .campaign-bar--deals .campaign-bar__item b, .campaign-bar--deals .campaign-bar__track:hover .campaign-bar__item b { color: #0B0B0A; }
 .campaign-bar--deals .campaign-bar__btn { background: #0B0B0A; color: #fff; }
 .campaign-bar--deals .campaign-bar__btn:hover, .campaign-bar--deals .campaign-bar__btn:focus-visible { background: var(--accent); color: var(--on-accent, #fff); }
+.campaign-bar--deals .campaign-bar__btn:hover, .campaign-bar--deals .campaign-bar__btn:focus-visible { color: #0B0B0A; }
