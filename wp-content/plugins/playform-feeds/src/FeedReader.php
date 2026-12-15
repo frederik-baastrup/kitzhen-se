@@ -66,11 +66,16 @@ final class FeedReader {
 			throw new \RuntimeException( "Kan ikke åbne $file" );
 		}
 		while ( $reader->read() ) {
-			if ( $reader->nodeType !== \XMLReader::ELEMENT || ! in_array( $reader->name, [ 'produkt', 'product' ], true ) ) {
+			if ( $reader->nodeType !== \XMLReader::ELEMENT || ! in_array( $reader->name, [ 'produkt', 'product', 'item' ], true ) ) {
 				continue;
 			}
-			$node = simplexml_load_string( $reader->readOuterXml(), 'SimpleXMLElement', LIBXML_NOCDATA );
+			$google = $reader->name === 'item';
+			$node   = simplexml_load_string( $reader->readOuterXml(), 'SimpleXMLElement', LIBXML_NOCDATA );
 			if ( ! $node ) {
+				continue;
+			}
+			if ( $google ) {
+				yield self::google_row( $node );
 				continue;
 			}
 			$row = [];
@@ -85,5 +90,35 @@ final class FeedReader {
 			yield $row;
 		}
 		$reader->close();
+	}
+
+	/**
+	 * Google Shopping-format (<item> med g:-felter), som KitchenTimes Adtraction-feed bruger (15. dec. 2026).
+	 * Priser står som "186 DKK"; ved g:sale_price er g:price førprisen.
+	 */
+	private static function google_row( \SimpleXMLElement $node ): array {
+		$f = [];
+		foreach ( [ $node->children(), $node->children( 'http://base.google.com/ns/1.0' ) ] as $set ) {
+			foreach ( $set as $child ) {
+				$f[ strtolower( $child->getName() ) ] = trim( html_entity_decode( (string) $child, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+			}
+		}
+		$num  = static fn( string $v ): string => preg_replace( '/[^\d.,]/', '', $v );
+		$sale = $num( $f['sale_price'] ?? '' );
+		$reg  = $num( $f['price'] ?? '' );
+		return [
+			'produktid'    => $f['id'] ?? '',
+			'produktnavn'  => $f['title'] ?? '',
+			'beskrivelse'  => $f['description'] ?? '',
+			'kategorinavn' => preg_replace( '/\s*>\s*/', ' > ', $f['product_type'] ?? '' ),
+			'vareurl'      => $f['link'] ?? '',
+			'billedurl'    => $f['image_link'] ?? '',
+			'lagerantal'   => $f['availability'] ?? '',
+			'nypris'       => $sale !== '' ? $sale : $reg,
+			'glpris'       => $sale !== '' ? $reg : '',
+			'ean'          => $f['gtin'] ?? '',
+			'brand'        => $f['brand'] ?? '',
+			'color'        => $f['color'] ?? '',
+		];
 	}
 }
