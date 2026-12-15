@@ -77,6 +77,11 @@ final class Admin {
 				'phase'       => 'shops',
 				'images'      => [ 'fetched' => 0, 'failed' => 0 ],
 			];
+			// Kun én butik (fx KitchenTime efter en rettelse), så hele importen ikke skal køre igen (15. dec. 2026).
+			$only = sanitize_key( $_POST['only'] ?? '' );
+			if ( $only && in_array( $only, $state['shop_keys'], true ) ) {
+				$state['shop_keys'] = [ $only ];
+			}
 		}
 
 		try {
