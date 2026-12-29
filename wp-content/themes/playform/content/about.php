@@ -8,25 +8,24 @@ return [
 	'excerpt' => 'Kitzhen samlar köksutrustning från butikerna vi samarbetar med och hjälper dig att välja. Läs om vem som driver sajten och hur vi arbetar.',
 	'labels'  => [ 'more' => 'Se profil och artiklar', 'owner' => 'Ägare', 'editor' => 'Ansvarig redaktör', 'shops' => 'Butiker vi samarbetar med', 'shops_url' => '/vara-butiker/', 'contact' => 'Kontakt' ],
 	'html'    => <<<'HTML'
-<p class="lead">Det finns hundratals stekpannor att välja mellan, men du behöver bara en. Kitzhen hjälper dig att hitta den utan att ha tjugo flikar öppna.</p>
+<p class="lead">Kitzhen är en plats för dig som tycker om att laga mat. Vi samlar köksutrustning från flera butiker och hjälper dig att hitta det som passar ditt kök.</p>
 
-<h2>Så använder du Kitzhen</h2>
-<p>Här kan du bläddra bland kastruller, knivar, köksmaskiner, kaffebryggare, grillar och porslin från <a href="/vara-butiker/">butikerna vi samarbetar med</a>. Priser och lagerstatus kommer från butikerna själva. När du har bestämt dig klickar du vidare och handlar direkt i butiken.</p>
-<p>Vill du ha hjälp på vägen finns våra <a href="/kopguide/">köpguider</a>. Varje guide tar upp vad som skiljer modellerna åt och slutar med ett fåtal förslag.</p>
+<h2>Vad är Kitzhen?</h2>
+<p>På Kitzhen kan du upptäcka kastruller, stekpannor, knivar, köksmaskiner, kaffebryggare, grillar och porslin på ett och samma ställe. Allt kommer från <a href="/vara-butiker/">butikerna vi samarbetar med</a>, och priserna uppdateras varje dag.</p>
+<p>Du kan söka efter något särskilt, filtrera på pris och märke eller bara titta runt och få idéer till nästa middag.</p>
+
+<h2>Guider som gör valet enklare</h2>
+<p>I våra <a href="/kopguide/">köpguider</a> förklarar vi skillnader i material, storlek och funktioner på vanlig svenska. Varje guide avslutas med några få förslag för olika behov, så att du snabbt kommer vidare.</p>
 
 <h2>Vem ligger bakom?</h2>
 {WHO}
-<p>Kitzhen drivs av Frederik Jensen, som är grundare och redaktör. Sajten ägs av hans danska företag Mondae och har en dansk systersajt med samma namn. Vi är inte en del av någon butik eller tillverkare.</p>
+<p>Kitzhen grundades av Frederik Jensen, som också är redaktör. Sajten drivs av hans danska företag Mondae och finns även i en dansk version. Tanken är att det ska vara lika trevligt att välja köksutrustning som att använda den.</p>
 
-<h2>Det här ska du känna till</h2>
-<ul>
-<li>Vi har inte provat produkterna själva. Förslagen bygger på produktdata, pris och omdömen från andra när sådana finns. <a href="/sa-valjer-vi-produkter/">Så väljer vi produkter</a>.</li>
-<li>Vi tar hjälp av AI när vi skriver guider och produkttexter. Frederik Jensen ansvarar för innehållet och rättar fel.</li>
-<li>Vi får provision om du handlar via en länk här. Priset för dig blir detsamma. <a href="/sa-tjanar-vi-pengar/">Så tjänar vi pengar</a>.</li>
-</ul>
+<h2>Så fungerar det</h2>
+<p>När du har hittat rätt klickar du vidare och handlar direkt i butiken. Kitzhen är gratis att använda, och vi får provision från butiken om du köper något. Läs mer om <a href="/sa-valjer-vi-produkter/">hur vi väljer produkter</a> och <a href="/sa-tjanar-vi-pengar/">hur vi tjänar pengar</a>.</p>
 
-<h2>Hör av dig</h2>
-<p>Har du hittat ett fel eller saknar du något? Mejla {MAIL}. Frågor om en beställning, leverans eller retur besvaras av butiken där du har handlat.</p>
+<h2>Kontakt</h2>
+<p>Har du en fråga eller ett förslag på en guide? Mejla oss på {MAIL}.</p>
 {FACTS}
 HTML,
 ];
