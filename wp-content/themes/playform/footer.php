@@ -29,6 +29,7 @@
 			</div>
 			<div class="foot__col">
 				<span class="foot__title">Om <?php echo esc_html( playform_site( 'name' ) ); ?></span>
+				<a href="<?php echo esc_url( playform_about_url() ); ?>"><?php echo esc_html( playform_about_title() ); ?></a>
 				<a href="<?php echo esc_url( playform_how_url() ); ?>"><?php echo esc_html( playform_how_title() ); ?></a>
 				<a href="<?php echo esc_url( playform_method_url() ); ?>">Så väljer vi produkter</a>
 				<a href="<?php echo esc_url( home_url( '/vara-butiker/' ) ); ?>">Våra butiker</a>

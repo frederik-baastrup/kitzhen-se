@@ -63,6 +63,7 @@ $head = static function ( string $title ) use ( $back ): void {
 				<li><a href="<?php echo esc_url( playform_guide_url() ); ?>">Köpguider</a></li>
 				<li><a href="<?php echo esc_url( home_url( '/guider/' ) ); ?>">Tips &amp; guider</a></li>
 				<li><a href="<?php echo esc_url( home_url( '/vara-butiker/' ) ); ?>">Våra butiker</a></li>
+				<li><a href="<?php echo esc_url( playform_about_url() ); ?>"><?php echo esc_html( playform_about_title() ); ?></a></li>
 				<li><a href="<?php echo esc_url( playform_how_url() ); ?>"><?php echo esc_html( playform_how_title() ); ?></a></li>
 				<li><a href="<?php echo esc_url( home_url( '/sa-tjanar-vi-pengar/' ) ); ?>">Så tjänar vi pengar</a></li>
 			</ul>

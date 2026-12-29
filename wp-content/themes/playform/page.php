@@ -16,6 +16,9 @@ while ( have_posts() ) :
 			</ul>
 			<p>Läs också <a href="<?php echo esc_url( playform_how_url() ); ?>"><?php echo esc_html( playform_how_title() ); ?></a>: var produkterna kommer ifrån och varför vi får visa dem.</p>
 		<?php endif; ?>
+		<?php if ( get_post_field( 'post_name' ) === playform_about_slug() ) : ?>
+			<div class="how about"><?php echo playform_about_html(); // phpcs:ignore ?></div>
+		<?php endif; ?>
 		<?php if ( get_post_field( 'post_name' ) === PLAYFORM_METHOD_SLUG ) : ?>
 			<div class="how"><?php echo playform_method_html(); // phpcs:ignore ?></div>
 		<?php endif; ?>
